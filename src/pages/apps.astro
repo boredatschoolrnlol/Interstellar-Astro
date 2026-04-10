@@ -19,7 +19,21 @@ try {
   apps = [];
 }
 
-const customApps = (Astro.cookies.get("asset.app")?.json() as Asset[]) ?? [];
+let customApps: Asset[] = [];
+try {
+  const raw = Astro.cookies.get("asset.app")?.json();
+  if (Array.isArray(raw)) {
+    customApps = raw.filter(
+      (item: unknown): item is Asset =>
+        typeof item === "object" &&
+        item !== null &&
+        typeof (item as Asset).name === "string" &&
+        typeof (item as Asset).image === "string",
+    );
+  }
+} catch {
+  customApps = [];
+}
 
 const all = [...customApps, ...apps].sort((a, b) => {
   if (a.custom && !b.custom) return -1;

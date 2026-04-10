@@ -23,6 +23,8 @@ export function addAsset(name: string, link: string, type: string) {
   Cookies.set(`asset.${type}`, JSON.stringify(currentAssets), {
     path: "/",
     expires: new Date(Date.now() + 1000 * 60 * 60 * 24 * 365),
+    secure: location.protocol === "https:",
+    sameSite: "Lax",
   });
 }
 

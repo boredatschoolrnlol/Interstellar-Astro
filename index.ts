@@ -48,6 +48,15 @@ async function Start() {
     encodings: ["br", "gzip", "deflate"],
   });
 
+  // Security headers
+  app.addHook("onSend", (_request, reply, payload, done) => {
+    reply.header("X-Content-Type-Options", "nosniff");
+    reply.header("X-Frame-Options", "SAMEORIGIN");
+    reply.header("Referrer-Policy", "no-referrer");
+    reply.header("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    done(null, payload);
+  });
+
   if (INConfig.auth?.challenge) {
     await app.register(import("@fastify/basic-auth"), {
       authenticate: true,
