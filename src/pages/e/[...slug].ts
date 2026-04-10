@@ -15,9 +15,28 @@ export const GET: APIRoute = async ({ params }) => {
     if (!Object.keys(baseUrls).includes(params.slug.charAt(0))) {
       return new Response("Invalid slug", { status: 400 });
     }
-    const url =
-      baseUrls[params.slug.charAt(0) as keyof typeof baseUrls] +
-      params.slug.slice(1);
+
+    const rawPath = params.slug.slice(1);
+
+    // Block path traversal and encoded traversal attempts
+    if (
+      rawPath.includes("..") ||
+      rawPath.includes("%2e") ||
+      rawPath.includes("%2E") ||
+      rawPath.includes("\\")
+    ) {
+      return new Response("Invalid path", { status: 400 });
+    }
+
+    const url = baseUrls[params.slug.charAt(0) as keyof typeof baseUrls] + rawPath;
+
+    // Verify the resolved URL still starts with the expected base
+    const base = baseUrls[params.slug.charAt(0) as keyof typeof baseUrls];
+    const resolved = new URL(url);
+    if (!resolved.href.startsWith(base)) {
+      return new Response("Invalid path", { status: 400 });
+    }
+
     const asset = await fetch(url);
     if (!asset.ok) {
       return new Response("Error fetching data", { status: 500 });
